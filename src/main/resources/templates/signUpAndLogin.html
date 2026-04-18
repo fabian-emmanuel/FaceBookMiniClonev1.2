@@ -21,14 +21,18 @@
 
 <div class="card">
 	<div class="card-body">
-		<form th:action="@{/}" method="POST" th:object="${user}">
+		<div th:if="${param.registered}" class="alert alert-success">Registration successful. Please log in.</div>
+		<div th:if="${loginError}" class="alert alert-danger" th:text="${loginError}"></div>
+		<form th:action="@{/}" method="POST" th:object="${loginDto}">
 			<div class="form-group">
 				<label for="exampleInputEmail1"></label>
-				<input name="email" type="email" class="form-control" id="exampleInputEmail1" aria-describedby="emailHelp" th:field="*{email}" placeholder="Email">
+				<input type="email" class="form-control" id="exampleInputEmail1" aria-describedby="emailHelp" th:field="*{email}" placeholder="Email" required>
+				<div th:if="${#fields.hasErrors('email')}" th:errors="*{email}" class="text-danger"></div>
 			</div>
 			<div class="form-group">
 				<label for="exampleInputPassword1"></label>
-				<input name="password" type="password" class="form-control" id="exampleInputPassword1" th:field="*{password}" placeholder="Password">
+				<input type="password" class="form-control" id="exampleInputPassword1" th:field="*{password}" placeholder="Password" required>
+				<div th:if="${#fields.hasErrors('password')}" th:errors="*{password}" class="text-danger"></div>
 			</div>
 			<button type="submit" class="submitbtn">Login</button>
 			<br><br>

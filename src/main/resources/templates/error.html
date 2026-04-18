@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Error</title>
+</head>
+<body>
+<div style="font-family: sans-serif; padding: 2rem;">
+    <h1 th:text="'Error ' + ${status ?: ''}">Error</h1>
+    <p th:text="${message ?: 'Something went wrong.'}">Something went wrong.</p>
+    <p><a th:href="@{/home}">Back to home</a></p>
+</div>
+</body>
+</html>
