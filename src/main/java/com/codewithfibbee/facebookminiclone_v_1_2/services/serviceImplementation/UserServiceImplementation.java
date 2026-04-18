@@ -3,14 +3,20 @@ package com.codewithfibbee.facebookminiclone_v_1_2.services.serviceImplementatio
 import com.codewithfibbee.facebookminiclone_v_1_2.models.User;
 import com.codewithfibbee.facebookminiclone_v_1_2.repositories.UserRepository;
 import com.codewithfibbee.facebookminiclone_v_1_2.services.UserService;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 @Service
+@RequiredArgsConstructor
 public class UserServiceImplementation implements UserService {
 
-    @Autowired
-    UserRepository userRepository;
+    private static final Logger log = LoggerFactory.getLogger(UserServiceImplementation.class);
+
+    private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
 
     @Override
     public User getUserByEmail(String email) {
@@ -19,12 +25,20 @@ public class UserServiceImplementation implements UserService {
 
     @Override
     public void registerUser(User user) {
+        user.setPassword(passwordEncoder.encode(user.getPassword()));
         userRepository.save(user);
-
+        log.info("Registered new user: {}", user.getEmail());
     }
 
     @Override
-    public User getuserByEmailAndPassWord(String email, String password) {
-        return userRepository.findByEmailAndPassword(email, password);
+    public User authenticate(String email, String rawPassword) {
+        User user = userRepository.findByEmail(email);
+        if (user == null) {
+            return null;
+        }
+        if (!passwordEncoder.matches(rawPassword, user.getPassword())) {
+            return null;
+        }
+        return user;
     }
 }

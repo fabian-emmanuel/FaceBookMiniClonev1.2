@@ -1,62 +1,54 @@
 package com.codewithfibbee.facebookminiclone_v_1_2.controllers;
 
-import com.codewithfibbee.facebookminiclone_v_1_2.models.Comment;
-import com.codewithfibbee.facebookminiclone_v_1_2.models.Post;
+import com.codewithfibbee.facebookminiclone_v_1_2.dto.LoginDto;
 import com.codewithfibbee.facebookminiclone_v_1_2.models.User;
-import com.codewithfibbee.facebookminiclone_v_1_2.services.PostService;
 import com.codewithfibbee.facebookminiclone_v_1_2.services.UserService;
-import org.springframework.beans.factory.annotation.Autowired;
+import jakarta.servlet.http.HttpSession;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 
-import javax.servlet.http.HttpSession;
-
 @Controller
+@RequiredArgsConstructor
 public class UserLoginController {
 
-    @Autowired
-    UserService userService;
-    @Autowired
-    PostService postService;
-
+    private final UserService userService;
 
     @GetMapping("/")
-    public String loginPage(Model model){
+    public String loginPage(Model model) {
         model.addAttribute("user", new User());
-        model.addAttribute("invalidEmail", null);
+        model.addAttribute("loginDto", new LoginDto());
         return "signUpAndLogin";
     }
 
-    //Log in
-
     @PostMapping("/")
-    public String login(User user, Model model, HttpSession httpSession){
-        User newUser = userService.getUserByEmail(user.getEmail());
-        if (newUser == null ){
-            model.addAttribute("invalidEmail", "Email does not exist");
+    public String login(@Valid @ModelAttribute("loginDto") LoginDto loginDto,
+                        BindingResult bindingResult,
+                        Model model,
+                        HttpSession httpSession) {
+        model.addAttribute("user", new User());
+        if (bindingResult.hasErrors()) {
             return "signUpAndLogin";
         }
-        newUser = userService.getuserByEmailAndPassWord(user.getEmail(), user.getPassword());
-        if(newUser == null ){
-            model.addAttribute("badPassword", "Incorrect password");
+        User authenticated = userService.authenticate(loginDto.getEmail(), loginDto.getPassword());
+        if (authenticated == null) {
+            model.addAttribute("loginError", "Invalid email or password");
             return "signUpAndLogin";
         }
-        httpSession.setAttribute("user", newUser);
+        httpSession.setAttribute("user", authenticated);
         return "redirect:/home";
     }
 
-
-    //Log Out
     @GetMapping("/logout")
-    public String logout(Model model, HttpSession httpSession){
-        if(httpSession != null){
+    public String logout(HttpSession httpSession) {
+        if (httpSession != null) {
             httpSession.invalidate();
         }
-        model.addAttribute("user", new User());
-        model.addAttribute("invalidEmail", null);
         return "redirect:/";
     }
 }
-
